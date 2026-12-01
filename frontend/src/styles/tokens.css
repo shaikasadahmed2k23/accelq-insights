@@ -1,0 +1,41 @@
+/* Design tokens: the single place to change the palette. Tailwind (tailwind.config.ts) and the
+   chart code (src/lib/tokens.ts) both read these variables. */
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --subtle: #f3f4f6; /* hover rows, bar tracks, skeletons */
+  --border: #e5e7eb;
+  --text: #111827;
+  --text-muted: #6b7280;
+
+  /* Active nav, selected segment and primary button only. */
+  --accent: #1f3a5f;
+  --accent-hover: #183049;
+
+  /* Status colours: used ONLY for status. */
+  --pass: #2e7d4f;
+  --fail: #c2413b;
+  --neutral: #9ca3af; /* not run / previous period */
+  --neutral-soft: #d1d5db; /* skipped */
+
+  /* Asset type categories. Never green/red: those mean status. */
+  --asset-test: #1f3a5f;
+  --asset-reusable: #5b8db8;
+  --asset-scenario: #b07d2b;
+  --asset-testdata: #8c6d62;
+
+  /* User activity types (one hue, ordered by weight of the action). */
+  --activity-create: #1f3a5f;
+  --activity-edit: #5f7fa3;
+  --activity-execute: #9fb4ca;
+  --activity-login: #d1d5db;
+
+  /* Heatmap: one hue, --surface -> --accent in 5 steps. */
+  --heat-1: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --heat-2: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  --heat-3: color-mix(in srgb, var(--accent) 50%, var(--surface));
+  --heat-4: color-mix(in srgb, var(--accent) 72%, var(--surface));
+  --heat-5: var(--accent);
+
+  --radius: 8px;
+}
