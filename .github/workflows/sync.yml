@@ -1,0 +1,49 @@
+# Hourly sync without a Render cron job (cron jobs are not on Render's free plan).
+# Calls POST /admin/sync on the deployed service with the ADMIN_TOKEN.
+#
+# Setup (repo Settings > Secrets and variables > Actions):
+#   variable INSIGHTS_BASE_URL     e.g. https://test-execution-insights.onrender.com
+#   secret   INSIGHTS_ADMIN_TOKEN  the ADMIN_TOKEN value from the Render dashboard
+# The job is skipped while INSIGHTS_BASE_URL is not set.
+name: Hourly ACCELQ sync
+
+on:
+  schedule:
+    - cron: "17 * * * *" # off the hour: GitHub delays jobs queued at :00
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: accelq-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.INSIGHTS_BASE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_URL: ${{ vars.INSIGHTS_BASE_URL }}
+      ADMIN_TOKEN: ${{ secrets.INSIGHTS_ADMIN_TOKEN }}
+    steps:
+      # A sleeping free instance takes up to a minute or two to start: poll /health first.
+      - name: Wake the service
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --silent --show-error --fail --max-time 60 "$BASE_URL/health"; then
+              echo; echo "Service is up (attempt $attempt)"; exit 0
+            fi
+            echo "Not up yet (attempt $attempt); retrying in 20s"
+            sleep 20
+          done
+          echo "Service did not become healthy" >&2
+          exit 1
+
+      - name: Trigger sync
+        run: |
+          curl --silent --show-error --fail --max-time 60 \
+            --retry 5 --retry-delay 20 --retry-all-errors \
+            -X POST -H "X-Admin-Token: $ADMIN_TOKEN" \
+            "$BASE_URL/admin/sync"
+          echo
